@@ -1,0 +1,29 @@
+# config.yaml
+model:
+  # 编码器最后一位改为 64 (32 mu + 32 logvar)
+  enc_dim_list: [2048, 8192, 8192, 8192, 64] 
+  # 解码器保持原样，输入还是 32 (潜变量维度)
+  dec_dim_list: [32, 8192, 8192, 8192, 2048]
+
+  # VAE 不需要 input_noise_factor，本身就是随机采样
+  # 但保留 input_noise_factor 作为数据增强也可以，这里设为 0 关闭
+  input_noise_factor: 0.0
+  
+  # KL 散度权重 (用于平衡重建误差和正则化项)
+  kl_weight: 2.5e-4
+
+data:
+  data_dir: ../datasets/ae/params
+  batch_size: 256
+  num_workers: 4
+  seed: 42
+
+train:
+  exp_name: exp4
+  epochs: 10000
+  lr: 5e-4
+  scheduler: cosine_warmup
+  weight_decay: 1e-5
+  save_interval: 1000
+  eval_interval: 100
+  gpu: 1
