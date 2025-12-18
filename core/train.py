@@ -167,18 +167,26 @@ def main():
     scheduler = get_lr_schedule(optimizer, **kwargs)
     
     writer = SummaryWriter(log_dir=str(exp_dir / "logs"))
-    kl_weight = float(getattr(cfg.model, 'kl_weight', 1e-4))
+    target_kl_weight = float(getattr(cfg.model, 'kl_weight', 1e-4))
+    warmup_epochs = int(cfg.train.epochs * 0.1)
     
     for epoch in range(1, cfg.train.epochs + 1):
+        if epoch <= warmup_epochs:
+            kl_weight = 0.0
+        else:
+            ratio = (epoch - warmup_epochs) / (cfg.train.epochs - warmup_epochs)
+            kl_weight = target_kl_weight * ratio
+
         train_loss, train_mse, train_kld, train_cos = train_epoch(
             model, train_dataloader, optimizer, kl_weight, device, epoch, str(exp_dir / "results")
         )
         scheduler.step()
         
-        logger.info(f"[T] Ep {epoch} Loss={train_loss:.4e} MSE={train_mse:.4e} KLD={train_kld:.4e} Cos={train_cos:.4e}")
+        logger.info(f"[T] Ep {epoch} KLW={kl_weight:.2e} Loss={train_loss:.4e} MSE={train_mse:.4e} KLD={train_kld:.4e} Cos={train_cos:.4e}")
         writer.add_scalar("train/loss", train_loss, epoch)
         writer.add_scalar("train/mse", train_mse, epoch)
         writer.add_scalar("train/kld", train_kld, epoch)
+        writer.add_scalar("train/kl_weight", kl_weight, epoch)
         writer.add_scalar("train/lr", optimizer.param_groups[0]["lr"], epoch)
         
         if epoch % cfg.train.eval_interval == 0:

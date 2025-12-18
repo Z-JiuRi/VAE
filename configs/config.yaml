@@ -10,14 +10,14 @@ model:
   input_noise_factor: 0.0
   
   # KL 散度权重 (用于平衡重建误差和正则化项)
-  kl_weight: 2.5e-4
+  kl_weight: 1.0e-6
 
 data:
   data_dir: ../datasets/ae/params
   batch_size: 256
   num_workers: 4
   seed: 42
-
+  
 train:
   exp_name: exp4
   epochs: 10000
@@ -26,4 +26,4 @@ train:
   weight_decay: 1e-5
   save_interval: 1000
   eval_interval: 100
-  gpu: 1
+  gpu: 0
